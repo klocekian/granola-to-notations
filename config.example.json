@@ -1,0 +1,31 @@
+{
+  "_comment": "Copy to config.json (gitignored) and edit. Route keywords are lowercase substrings matched against the meeting title + attendee names/emails; first matching route wins.",
+
+  "me": {
+    "name": "Alex",
+    "emails": ["alex@example.com", "alex@work.example.com"]
+  },
+
+  "keychain": { "service": "granola-api", "account": "alex" },
+
+  "timezone": "America/Los_Angeles",
+  "window_days": 8,
+
+  "default_folder": "Transcripts/Misc",
+  "base_tags": ["recording"],
+
+  "routes": [
+    { "folder": "Transcripts/Acme",       "match": ["acme.com", "acme"],               "tags": ["work", "acme"] },
+    { "folder": "Transcripts/Globex",     "match": ["globex.com", "globex", "jane doe"], "tags": ["work", "client"] },
+    { "folder": "Transcripts/School Board", "match": ["school.example.org", "board meeting"], "tags": ["volunteer"] }
+  ],
+
+  "interviews": {
+    "title_keywords": ["interview", "intro"],
+    "folder_prefix": "Transcripts/Interviews",
+    "companies": { "ebay": "eBay", "initech": "Initech" },
+    "tags": ["interview", "job-search"]
+  },
+
+  "title_tags": { "user testing": "research", "retro": "retro" }
+}

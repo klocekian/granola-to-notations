@@ -1,0 +1,17 @@
+# Personal config — names, emails, client routing rules
+config.json
+
+# Dedup manifest — meeting titles/dates
+synced.json
+
+# Run logs — may contain meeting titles / transcript-derived text
+logs/
+
+# Failure marker (written by run-sync.sh on abort)
+SYNC_FAILED
+
+# macOS cruft
+.DS_Store
+
+# Python
+__pycache__/
