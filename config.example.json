@@ -1,5 +1,5 @@
 {
-  "_comment": "Copy to config.json (gitignored) and edit. Route keywords are lowercase substrings matched against the meeting title + attendee names/emails; first matching route wins.",
+  "_comment": "Copy to config.json (gitignored) and edit. Route keywords match whole words (case-insensitive). `match` is checked against the meeting title + attendee names/emails; `title_match` (optional, good for first names) against the title only. First matching route wins.",
 
   "me": {
     "name": "Alex",
@@ -16,7 +16,7 @@
 
   "routes": [
     { "folder": "Transcripts/Acme",       "match": ["acme.com", "acme"],               "tags": ["work", "acme"] },
-    { "folder": "Transcripts/Globex",     "match": ["globex.com", "globex", "jane doe"], "tags": ["work", "client"] },
+    { "folder": "Transcripts/Globex",     "match": ["globex.com", "globex", "jane doe"], "title_match": ["jane"], "tags": ["work", "client"] },
     { "folder": "Transcripts/School Board", "match": ["school.example.org", "board meeting"], "tags": ["volunteer"] }
   ],
 

@@ -52,7 +52,7 @@ claude            # then run /mcp and authenticate "notations"
 | `window_days` | How far back each run looks (default 8). Dedup makes overlap safe. |
 | `default_folder` | Notations folder when no rule matches. |
 | `base_tags` | Tags on every post. |
-| `routes` | Ordered list of `{folder, match, tags}`; `match` keywords are lowercase substrings checked against the title + attendee names/emails. **First match wins.** |
+| `routes` | Ordered list of `{folder, match, title_match, tags}`. Keywords match whole words, case-insensitive: `match` is checked against the title + attendee names/emails, `title_match` (optional; use it for first names) against the title only. **First match wins.** |
 | `interviews` | Optional: if the title contains one of `title_keywords`, file under `folder_prefix/<Company>` using the `companies` map (keyword → display name), else `folder_prefix/Misc`. |
 | `title_tags` | Optional: title keyword → extra tag. |
 

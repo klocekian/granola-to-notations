@@ -13,7 +13,7 @@ so the agent only has to dedup + create_post/add_iteration. Deterministic; no LL
 Window: config `window_days` (default 8). Override for a one-off backfill with
 GRANOLA_WINDOW_DAYS=30.
 """
-import json, os, subprocess, sys, time, urllib.request, urllib.error
+import json, os, re, subprocess, sys, time, urllib.request, urllib.error
 from datetime import datetime, timedelta, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -70,20 +70,31 @@ def local_date(iso):
     return dt.strftime("%Y-%m-%d")
 
 # ---- routing (config-driven, first match wins) ----
+# Keywords match whole words only, so "board" doesn't match "Onboarding".
+# Shared calendars appear as invitees (...@group.calendar.google.com); they're dropped
+# so their domain can't route a meeting (it once sent interviews to a "Google" folder).
+IGNORED_EMAIL_SUFFIXES = ("calendar.google.com",)
+
+def has(text, kw):
+    return re.search(r"(?<![a-z0-9])" + re.escape(kw.lower()) + r"(?![a-z0-9])", text) is not None
+
 def route(title, attendees):
-    """Return (folder, extra_tags). Keywords are lowercase substrings matched
-    against the title plus every attendee name and email."""
+    """Return (folder, extra_tags). A route's `match` keywords are checked against the
+    title plus every attendee name and email; its optional `title_match` keywords
+    (good for first names) against the title only."""
     t = title.lower()
-    people = " ".join((a.get("email") or "") + " " + (a.get("name") or "") for a in attendees).lower()
+    people = " ".join((a.get("email") or "") + " " + (a.get("name") or "") for a in attendees
+                      if not (a.get("email") or "").lower().endswith(IGNORED_EMAIL_SUFFIXES)).lower()
     blob = t + " " + people
     for r in CFG.get("routes", []):
-        if any(k.lower() in blob for k in r.get("match", [])):
+        if any(has(blob, k) for k in r.get("match", [])) or \
+           any(has(t, k) for k in r.get("title_match", [])):
             return r["folder"], r.get("tags", [])
     iv = CFG.get("interviews")
-    if iv and any(k.lower() in t for k in iv.get("title_keywords", [])):
+    if iv and any(has(t, k) for k in iv.get("title_keywords", [])):
         prefix = iv.get("folder_prefix", "Interviews")
         for co, display in iv.get("companies", {}).items():
-            if co.lower() in blob:
+            if has(blob, co):
                 return f"{prefix}/{display}", iv.get("tags", [])
         return f"{prefix}/Misc", iv.get("tags", [])
     return CFG.get("default_folder", "Transcripts/Misc"), []
@@ -92,7 +103,7 @@ def tags(title, extra):
     tg = list(CFG.get("base_tags", ["recording"])) + list(extra)
     t = title.lower()
     for kw, tag in CFG.get("title_tags", {}).items():
-        if kw.lower() in t: tg.append(tag)
+        if has(t, kw): tg.append(tag)
     seen = set(); return [x for x in tg if not (x in seen or seen.add(x))]
 
 def fetch_transcript(note_id, token):
